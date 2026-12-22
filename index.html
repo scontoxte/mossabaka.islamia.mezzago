@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#1e8c4a" />
+  <title>المسابقة السنوية 2026 | Concorso Annuale 2026 - جميع الأقسام - ASSALAM MEZZAGO</title>
+  <meta name="description" content="مسابقة ثقافية إسلامية للأطفال بالعربية والإيطالية - جميع الأقسام (197 سؤالًا) - جمعية السلام ميزاغو. Quiz islamico per bambini in arabo e italiano - tutte le sezioni." />
+  <link rel="icon" type="image/png" href="./assets/logo.png" />
+  <link rel="apple-touch-icon" href="./assets/logo.png" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header">
+    <img class="logo" src="./assets/logo.png" alt="شعار جمعية السلام ميزاغو - Logo Associazione Assalam Mezzago" onerror="this.hidden = true" />
+    <h1 class="main-title">المسابقة السنوية 2026</h1>
+    <p class="section-title">جميع الأقسام</p>
+    <p class="main-title-it" dir="ltr" lang="it">Concorso Annuale 2026</p>
+    <p class="section-title-it" dir="ltr" lang="it">Tutte le Sezioni</p>
+  </header>
+
+  <main class="site-main">
+    <!-- ============ شاشة البداية / Schermata iniziale ============ -->
+    <section id="screen-start" class="screen" aria-labelledby="start-title">
+      <div class="card start-card">
+        <h2 id="start-title" class="start-title">أهلًا بك في المسابقة!</h2>
+        <p class="start-sub">197 سؤالًا في 14 قسمًا: اختر القسم الذي تريده أو ابدأ بجميع الأسئلة.</p>
+        <p class="start-sub-it" dir="ltr" lang="it">197 domande in 14 sezioni: scegli una sezione oppure inizia con tutte le domande.</p>
+
+        <div id="saved-banner" class="saved-banner" role="status" hidden>
+          <p class="saved-title">
+            <span>لديك مسابقة محفوظة</span>
+            <span class="it" dir="ltr" lang="it">Hai un quiz salvato</span>
+          </p>
+          <p id="saved-ar" class="saved-line"></p>
+          <p id="saved-it" class="saved-line" dir="ltr" lang="it"></p>
+          <p class="saved-hint">
+            <span>اضغط «متابعة» لتكمل، أو «ابدأ من جديد» لتختار قسمًا وتبدأ من الصفر.</span>
+            <span class="it" dir="ltr" lang="it">Premi «Continua» per riprendere, oppure «Ricomincia» per scegliere una sezione e ripartire da zero.</span>
+          </p>
+        </div>
+
+        <form id="start-form" novalidate>
+          <label class="name-label" for="player-name">
+            اسم المتسابق
+            <span class="label-it" dir="ltr" lang="it">Nome del partecipante</span>
+          </label>
+          <input
+            id="player-name"
+            class="name-input"
+            type="text"
+            name="name"
+            maxlength="40"
+            autocomplete="name"
+            placeholder="اكتب اسمك هنا / Scrivi il tuo nome"
+            required
+          />
+          <p id="name-error" class="error" role="alert" hidden>
+            <span>من فضلك اكتب اسمك أولًا.</span>
+            <span class="it" dir="ltr" lang="it">Per favore, scrivi il tuo nome.</span>
+          </p>
+
+          <fieldset class="section-picker">
+            <legend class="picker-legend">
+              اختر القسم
+              <span class="label-it" dir="ltr" lang="it">Scegli la sezione</span>
+            </legend>
+            <details id="section-details" class="section-details">
+              <summary class="section-summary">
+                <span class="section-summary-main">
+                  <span id="section-summary-ar" class="section-summary-ar">جميع الأقسام</span>
+                  <span id="section-summary-it" class="section-summary-it" dir="ltr" lang="it">Tutte le sezioni</span>
+                </span>
+                <span class="section-summary-side">
+                  <span id="section-summary-count" class="section-summary-count">197 سؤالًا · 197 domande</span>
+                  <span class="section-summary-arrow" aria-hidden="true">▾</span>
+                </span>
+              </summary>
+              <div id="section-options" class="section-options"></div>
+            </details>
+          </fieldset>
+
+          <div class="start-actions">
+            <button type="submit" id="btn-start" class="btn btn-primary btn-xl">
+              <span class="btn-ar">ابدأ المسابقة 🚀</span>
+              <span class="btn-it" dir="ltr" lang="it">Inizia il Quiz</span>
+            </button>
+            <button type="button" id="btn-continue" class="btn btn-primary btn-xl" hidden>
+              <span class="btn-ar">متابعة ▶️</span>
+              <span class="btn-it" dir="ltr" lang="it">Continua</span>
+            </button>
+            <button type="button" id="btn-restart-start" class="btn btn-secondary btn-xl" hidden>
+              <span class="btn-ar">ابدأ من جديد</span>
+              <span class="btn-it" dir="ltr" lang="it">Ricomincia</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ شاشة الأسئلة / Schermata delle domande ============ -->
+    <section id="screen-quiz" class="screen" aria-label="الأسئلة / Domande" hidden>
+      <div class="quiz-topbar">
+        <span id="progress-label" class="progress-label">1 / 197</span>
+        <span class="score-chip">⭐ <span id="score-label">0</span></span>
+      </div>
+      <div
+        id="progress-bar"
+        class="progress-track"
+        role="progressbar"
+        aria-valuemin="0"
+        aria-valuemax="197"
+        aria-valuenow="0"
+        aria-label="تقدم المسابقة / Avanzamento"
+      >
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <p class="section-badge">
+        <span id="section-badge-ar" class="section-badge-ar"></span>
+        <span id="section-badge-it" class="section-badge-it" dir="ltr" lang="it"></span>
+      </p>
+
+      <article id="question-card" class="card question-card">
+        <h2 id="question-ar" class="question-ar" tabindex="-1"></h2>
+        <p id="question-it" class="question-it" dir="ltr" lang="it"></p>
+        <div id="options" class="options"></div>
+        <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+        <button type="button" id="btn-next" class="btn btn-primary btn-next" hidden>
+          <span class="btn-ar">السؤال التالي</span>
+          <span class="btn-it" dir="ltr" lang="it">Prossima domanda</span>
+        </button>
+      </article>
+    </section>
+
+    <!-- ============ شاشة النتيجة / Schermata finale ============ -->
+    <section id="screen-result" class="screen" aria-labelledby="result-title" hidden>
+      <div class="card result-card">
+        <img class="result-logo" src="./assets/logo.png" alt="" aria-hidden="true" onerror="this.hidden = true" />
+        <h2 id="result-title" class="result-title">أحسنت يا <span id="result-name"></span>! 🎉</h2>
+        <div id="stars" class="stars" aria-hidden="true"></div>
+        <p class="result-score">
+          <strong id="result-correct">0</strong> / <span id="result-total">197</span>
+          <span class="dot">·</span>
+          <strong id="result-percent">0%</strong>
+        </p>
+        <p class="result-section">
+          <span id="result-section-ar"></span>
+          <span class="it" id="result-section-it" dir="ltr" lang="it"></span>
+        </p>
+        <p id="result-message-ar" class="result-message-ar"></p>
+        <p id="result-message-it" class="result-message-it" dir="ltr" lang="it"></p>
+        <div class="result-actions">
+          <button type="button" id="btn-restart" class="btn btn-primary">
+            <span class="btn-ar">إعادة المسابقة</span>
+            <span class="btn-it" dir="ltr" lang="it">Ricomincia</span>
+          </button>
+          <button type="button" id="btn-change-section" class="btn btn-secondary">
+            <span class="btn-ar">اختيار قسم آخر</span>
+            <span class="btn-it" dir="ltr" lang="it">Cambia sezione</span>
+          </button>
+          <button type="button" id="btn-print" class="btn btn-gold">
+            <span class="btn-ar">طباعة الشهادة 🖨️</span>
+            <span class="btn-it" dir="ltr" lang="it">Stampa il certificato</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>جمعية السلام ميزاغو · <span dir="ltr" lang="it">Associazione Assalam Mezzago</span> · المسابقة السنوية 2026</p>
+  </footer>
+
+  <!-- ============ الشهادة (للطباعة فقط) / Certificato (solo stampa) ============ -->
+  <section id="certificate" class="certificate" aria-hidden="true">
+    <div class="certificate-inner">
+      <img class="certificate-logo" src="./assets/logo.png" alt="" onerror="this.hidden = true" />
+      <h2 class="cert-title">شهادة مشاركة</h2>
+      <p class="cert-subtitle" dir="ltr" lang="it">Certificato di partecipazione</p>
+
+      <p class="cert-body">تُمنح هذه الشهادة إلى</p>
+      <p class="cert-body-it" dir="ltr" lang="it">Questo certificato è conferito a</p>
+      <p class="cert-name" id="cert-name"></p>
+
+      <p class="cert-event" id="cert-event-ar">للمشاركة في المسابقة السنوية 2026 — جميع الأقسام</p>
+      <p class="cert-event-it" id="cert-event-it" dir="ltr" lang="it">per la partecipazione al Concorso Annuale 2026 — Tutte le sezioni</p>
+
+      <p class="cert-stars" id="cert-stars" aria-hidden="true"></p>
+
+      <p class="cert-result">النتيجة: <strong id="cert-score"></strong> من <strong id="cert-total"></strong> · النسبة: <strong id="cert-percent"></strong></p>
+      <p class="cert-result-it" dir="ltr" lang="it">Punteggio: <strong id="cert-score-it"></strong> su <strong id="cert-total-it"></strong> · Percentuale: <strong id="cert-percent-it"></strong></p>
+
+      <p class="cert-thanks">شكرًا لمشاركتك! نسأل الله لك التوفيق.</p>
+      <p class="cert-thanks-it" dir="ltr" lang="it">Grazie per la partecipazione! Che Allah ti conceda successo.</p>
+
+      <p class="cert-date">
+        <span id="cert-date-ar"></span>
+        <span class="dot">·</span>
+        <span id="cert-date-it" dir="ltr" lang="it"></span>
+      </p>
+      <p class="cert-sign">جمعية السلام ميزاغو · <span dir="ltr" lang="it">Associazione Assalam Mezzago</span></p>
+    </div>
+  </section>
+
+  <script src="./questions.js"></script>
+  <script src="./script.js"></script>
+</body>
+</html>
